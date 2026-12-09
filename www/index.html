@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<meta name="theme-color" content="#1f5f5b">
+<title>אורחות שבת – לימוד יומי</title>
+<style>
+  :root {
+    --paper: #f2f4ef;
+    --card: #ffffff;
+    --ink: #1b2a2f;
+    --muted: #5d6e72;
+    --line: #d5ddd8;
+    --accent: #1f5f5b;
+    --accent-soft: #e1eeeb;
+    --warn-bg: #fff3d6;
+    --warn-line: #e3c36b;
+    --serif: "Times New Roman", "David", "Frank Ruhl Libre", Georgia, serif;
+    --sans: "Roboto", "Arial", "Helvetica", sans-serif;
+  }
+  html { font-size: 17px; -webkit-text-size-adjust: 100%; }
+  html.f0 { font-size: 15px; }
+  html.f1 { font-size: 17px; }
+  html.f2 { font-size: 20px; }
+  html.f3 { font-size: 23px; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: var(--sans); line-height: 1.45;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; touch-action: manipulation; }
+  button:focus, select:focus { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .wrap { max-width: 520px; margin: 0 auto; padding: 0 14px 28px; }
+
+  header.top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 0 10px;
+    padding-top: calc(12px + env(safe-area-inset-top, 0px));
+  }
+  header.top h1 { margin: 0; font-family: var(--serif); font-size: 1.35rem; font-weight: 700; }
+  .hbtns { display: flex; }
+  .hbtns button + button { margin-right: 8px; }
+  .sq {
+    min-width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--card); font-weight: 700; font-size: 1rem;
+  }
+
+  .notice {
+    border: 1px solid var(--warn-line); background: var(--warn-bg);
+    border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; font-size: 0.95rem;
+  }
+  .notice.info { border-color: var(--line); background: var(--accent-soft); }
+  .notice .nrow { display: flex; margin-top: 10px; }
+  .notice .nrow .btn + .btn { margin-right: 8px; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 18px 16px 16px; margin-bottom: 12px;
+  }
+  .daytop { display: flex; justify-content: space-between; align-items: center; }
+  .daynum { font-weight: 700; color: var(--accent); font-size: 1.05rem; }
+  .pill {
+    background: var(--accent); color: #fff; border-radius: 999px;
+    padding: 2px 12px; font-size: 0.85rem; font-weight: 700;
+  }
+  .pill.soft { background: var(--accent-soft); color: var(--accent); }
+  .dates { color: var(--muted); font-size: 0.95rem; margin-top: 6px; }
+
+  .chap {
+    font-family: var(--serif); font-size: 1.5rem; font-weight: 700;
+    margin: 18px 0 10px; padding-top: 14px; border-top: 1px solid var(--line);
+  }
+  .sec {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding: 12px 14px; margin-bottom: 8px; border-radius: 12px;
+    background: var(--paper); border-right: 5px solid var(--accent);
+  }
+  .sec .sn { font-family: var(--serif); font-size: 2rem; font-weight: 700; line-height: 1.2; }
+  .sec .sd { color: var(--muted); font-size: 1rem; }
+  .chapinfo { color: var(--muted); font-size: 0.9rem; margin-top: 10px; }
+
+  .btn {
+    display: block; width: 100%; min-height: 52px; border-radius: 14px;
+    border: 1px solid var(--line); background: var(--card);
+    font-weight: 700; font-size: 1rem; padding: 10px 12px; text-align: center;
+  }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.done { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .btn.danger { border-color: #c0392b; color: #c0392b; }
+  .btn:disabled { opacity: 0.4; cursor: default; }
+  .btn.sm { min-height: 44px; font-size: 0.92rem; }
+  .row { display: flex; margin-bottom: 10px; }
+  .row .btn { flex: 1; }
+  .row .btn + .btn { margin-right: 10px; }
+  .gap { margin-bottom: 10px; }
+
+  .clockline {
+    display: block; width: 100%; text-align: center; color: var(--muted);
+    font-size: 0.88rem; padding: 10px 6px; border-radius: 10px;
+  }
+  .stat { text-align: center; color: var(--muted); font-size: 0.88rem; }
+
+  /* מסך הגדרות */
+  .overlay {
+    position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 20;
+    background: var(--paper); overflow-y: auto; -webkit-overflow-scrolling: touch;
+  }
+  .overlay h2 { font-family: var(--serif); font-size: 1.5rem; margin: 0; }
+  .oh { display: flex; align-items: center; justify-content: space-between; padding: 14px 0 6px; padding-top: calc(14px + env(safe-area-inset-top, 0px)); }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .box h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .box p { margin: 0 0 10px; color: var(--muted); font-size: 0.9rem; }
+  .sels { display: flex; margin-bottom: 10px; }
+  .sels select { flex: 1; min-width: 0; }
+  .sels select + select { margin-right: 6px; }
+  select {
+    height: 48px; font: inherit; border: 1px solid var(--line); border-radius: 10px;
+    background: #fff; color: var(--ink); padding: 0 6px;
+  }
+  textarea {
+    width: 100%; min-height: 90px; font-family: monospace; font-size: 0.8rem;
+    direction: ltr; text-align: left; border: 1px solid var(--line); border-radius: 10px; padding: 8px; margin-bottom: 10px;
+  }
+  .hint { color: var(--accent); font-size: 0.9rem; margin: 0 0 10px; min-height: 1.3em; }
+
+  #toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+    background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 10px;
+    font-size: 0.92rem; z-index: 40; max-width: 90%; text-align: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  #toast.show { opacity: 0.95; }
+</style>
+</head>
+<body>
+
+<div class="wrap" id="main">
+  <header class="top">
+    <h1>אורחות שבת</h1>
+    <div class="hbtns">
+      <button type="button" class="sq" id="fDec" aria-label="הקטן טקסט">א-</button>
+      <button type="button" class="sq" id="fInc" aria-label="הגדל טקסט">א+</button>
+      <button type="button" class="sq" id="gear" aria-label="הגדרות">&#9881;</button>
+    </div>
+  </header>
+
+  <div class="notice" id="warn" hidden>
+    <div id="warnText"></div>
+    <div class="nrow">
+      <button type="button" class="btn sm primary" id="warnOk">התאריך נכון</button>
+      <button type="button" class="btn sm" id="warnFix">תיקון תאריך</button>
+    </div>
+  </div>
+  <div class="notice info" id="banner" hidden></div>
+
+  <div class="card" id="card">
+    <div class="daytop">
+      <span class="daynum" id="dayNum"></span>
+      <span class="pill" id="rel" hidden></span>
+    </div>
+    <div class="dates" id="dates"></div>
+    <div class="chap" id="chap"></div>
+    <div id="secs"></div>
+    <div class="chapinfo" id="chapInfo"></div>
+  </div>
+
+  <button type="button" class="btn gap" id="doneBtn"></button>
+  <div class="row">
+    <button type="button" class="btn" id="prev">&#8594; היום הקודם</button>
+    <button type="button" class="btn primary" id="next">היום הבא &#8592;</button>
+  </div>
+  <button type="button" class="btn gap" id="todayBtn" hidden>חזרה להיום</button>
+  <button type="button" class="clockline" id="clockLine"></button>
+  <div class="stat" id="stat"></div>
+</div>
+
+<div class="overlay" id="settings" hidden>
+  <div class="wrap">
+    <div class="oh">
+      <h2 id="setTitle">הגדרות</h2>
+      <button type="button" class="sq" id="setClose" aria-label="סגירה">&#10005;</button>
+    </div>
+
+    <div class="box">
+      <h3>התאריך והשעה היום</h3>
+      <p>אם התאריך או השעה בנגן לא נכונים, תקן כאן. האפליקציה תעבוד לפי מה שתקבע.</p>
+      <div class="sels">
+        <select id="nowD" aria-label="יום"></select>
+        <select id="nowM" aria-label="חודש"></select>
+        <select id="nowY" aria-label="שנה"></select>
+      </div>
+      <div class="sels">
+        <select id="nowH" aria-label="שעה"></select>
+        <select id="nowMin" aria-label="דקות"></select>
+      </div>
+      <div class="hint" id="nowHint"></div>
+      <button type="button" class="btn sm" id="syncDevice">קח את התאריך מהמכשיר</button>
+    </div>
+
+    <div class="box">
+      <h3>מתי מתחילים ללמוד</h3>
+      <p>זה יום 1. מכאן האפליקציה תציג כל יום את הסעיפים של אותו יום.</p>
+      <div class="sels">
+        <select id="stD" aria-label="יום"></select>
+        <select id="stM" aria-label="חודש"></select>
+        <select id="stY" aria-label="שנה"></select>
+      </div>
+      <div class="hint" id="stHint"></div>
+      <div class="row" style="margin-bottom:0">
+        <button type="button" class="btn sm" id="stToday">מתחילים היום</button>
+        <button type="button" class="btn sm" id="stTomorrow">מתחילים מחר</button>
+      </div>
+    </div>
+
+    <button type="button" class="btn primary gap" id="saveAll">שמירה</button>
+
+    <div id="advanced">
+      <div class="box">
+        <h3>גיבוי ושחזור</h3>
+        <p>הקוד נשמר אצלך בלבד. אפשר להעתיק אותו ולשמור במקום בטוח.</p>
+        <textarea id="backupBox" aria-label="קוד גיבוי"></textarea>
+        <div class="row" style="margin-bottom:0">
+          <button type="button" class="btn sm" id="backupMake">צור קוד גיבוי</button>
+          <button type="button" class="btn sm" id="backupRestore">שחזר מהקוד</button>
+        </div>
+      </div>
+      <div class="box">
+        <h3>איפוס סימוני "למדתי"</h3>
+        <p>התאריכים נשארים כמו שהם. רק הסימונים נמחקים.</p>
+        <button type="button" class="btn sm danger" id="resetBtn">איפוס סימונים</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- נתוני הפרקים (מספר הסעיפים בכל פרק, פרקים א'–י"ח) ---------- */
+  var CH_SECTIONS = [110, 107, 132, 56, 24, 61, 13, 94, 46, 32, 46, 28, 85, 40, 68, 30, 31, 86];
+  var KEY = 'orchot_simple_v1';
+  var MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+  var WEEKDAYS = ["יום א'", "יום ב'", "יום ג'", "יום ד'", "יום ה'", "יום ו'", 'שבת'];
+
+  function pad2(n) { n = String(n); return n.length < 2 ? '0' + n : n; }
+  function $(id) { return document.getElementById(id); }
+
+  /* ---------- גימטריה ---------- */
+  function toHeb(num) {
+    if (num <= 0) return String(num);
+    var hundreds = ['', 'ק', 'ר', 'ש', 'ת'];
+    var tens = ['', 'י', 'כ', 'ל', 'מ', 'נ', 'ס', 'ע', 'פ', 'צ'];
+    var units = ['', 'א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט'];
+    var n = num, s = '';
+    while (n >= 400) { s += 'ת'; n -= 400; }
+    if (n >= 100) { s += hundreds[Math.floor(n / 100)]; n = n % 100; }
+    if (n === 15) { s += 'טו'; }
+    else if (n === 16) { s += 'טז'; }
+    else {
+      if (n >= 10) { s += tens[Math.floor(n / 10)]; n = n % 10; }
+      if (n > 0) { s += units[n]; }
+    }
+    if (s.length === 1) return s + "'";
+    return s.slice(0, -1) + '"' + s.slice(-1);
+  }
+
+  /* ---------- לוח עברי אופליין (נבדק מול מנוע לוח עברי על אלפי תאריכים) ---------- */
+  var HEBREW_EPOCH = -1373427;
+  function isGregLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0); }
+  function gregToFixed(y, m, d) {
+    var y1 = y - 1;
+    return 365 * y1 + Math.floor(y1 / 4) - Math.floor(y1 / 100) + Math.floor(y1 / 400) +
+      Math.floor((367 * m - 362) / 12) + (m <= 2 ? 0 : (isGregLeap(y) ? -1 : -2)) + d;
+  }
+  function isHebLeap(hy) { return ((7 * hy + 1) % 19) < 7; }
+  function hebElapsed(hy) {
+    var months = Math.floor((235 * hy - 234) / 19);
+    var parts = 12084 + 13753 * months;
+    var day = 29 * months + Math.floor(parts / 25920);
+    if ((3 * (day + 1)) % 7 < 3) day += 1;
+    return day;
+  }
+  function hebDelay(hy) {
+    var a = hebElapsed(hy - 1), b = hebElapsed(hy), c = hebElapsed(hy + 1);
+    if (c - b === 356) return 2;
+    if (b - a === 382) return 1;
+    return 0;
+  }
+  function hebNewYear(hy) { return HEBREW_EPOCH + hebElapsed(hy) + hebDelay(hy); }
+  function hebMonths(hy) {
+    var yd = hebNewYear(hy + 1) - hebNewYear(hy);
+    var m = [
+      { n: 'תשרי', d: 30 },
+      { n: 'חשוון', d: (yd === 355 || yd === 385) ? 30 : 29 },
+      { n: 'כסלו', d: (yd === 353 || yd === 383) ? 29 : 30 },
+      { n: 'טבת', d: 29 },
+      { n: 'שבט', d: 30 }
+    ];
+    if (isHebLeap(hy)) { m.push({ n: "אדר א'", d: 30 }); m.push({ n: "אדר ב'", d: 29 }); }
+    else { m.push({ n: 'אדר', d: 29 }); }
+    m.push({ n: 'ניסן', d: 30 }, { n: 'אייר', d: 29 }, { n: 'סיוון', d: 30 },
+           { n: 'תמוז', d: 29 }, { n: 'אב', d: 30 }, { n: 'אלול', d: 29 });
+    return m;
+  }
+  function gregToHeb(y, m, d) {
+    var fixed = gregToFixed(y, m, d);
+    var hy = y + 3761;
+    while (hebNewYear(hy) > fixed) hy--;
+    while (hebNewYear(hy + 1) <= fixed) hy++;
+    var hd = fixed - hebNewYear(hy) + 1;
+    var ms = hebMonths(hy), name = ms[0].n, i;
+    for (i = 0; i < ms.length; i++) {
+      if (hd <= ms[i].d) { name = ms[i].n; break; }
+      hd -= ms[i].d;
+    }
+    return { short: toHeb(hd) + ' ב' + name, full: toHeb(hd) + ' ב' + name + ' ' + toHeb(hy % 1000) };
+  }
+
+  /* ---------- תאריכים ---------- */
+  function fmtYMD(y, m, d) { return y + '-' + pad2(m) + '-' + pad2(d); }
+  function parseYMD(s) { var p = s.split('-'); return { y: +p[0], m: +p[1], d: +p[2] }; }
+  function validYMD(s) {
+    if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    var p = parseYMD(s);
+    if (p.y < 2000 || p.y > 2100) return false;
+    var dt = new Date(p.y, p.m - 1, p.d, 12, 0, 0);
+    return dt.getFullYear() === p.y && dt.getMonth() === p.m - 1 && dt.getDate() === p.d;
+  }
+  // מחשבים בצהריים כדי שמעבר שעון קיץ/חורף לא ישפיע
+  function dateInfo(ymd, offsetDays) {
+    var p = parseYMD(ymd);
+    var dt = new Date(p.y, p.m - 1, p.d + (offsetDays || 0), 12, 0, 0);
+    var y = dt.getFullYear(), m = dt.getMonth() + 1, d = dt.getDate();
+    var h = gregToHeb(y, m, d);
+    return {
+      ymd: fmtYMD(y, m, d),
+      weekday: WEEKDAYS[dt.getDay()],
+      greg: pad2(d) + '/' + pad2(m) + '/' + y,
+      hebShort: h.short,
+      hebFull: h.full
+    };
+  }
+  function fixedOf(ymd) { var p = parseYMD(ymd); return gregToFixed(p.y, p.m, p.d); }
+
+  /* ---------- בניית הלו"ז: 2 סעיפים ביום ---------- */
+  var SCHED = [];
+  var CHAPS = [];
+  (function () {
+    var day = 1, c, s;
+    for (c = 0; c < CH_SECTIONS.length; c++) {
+      var total = CH_SECTIONS[c];
+      var days = Math.ceil(total / 2);
+      var first = day, inCh = 1;
+      for (s = 1; s <= total; s += 2) {
+        SCHED.push({
+          day: day, chNum: c + 1, chHeb: toHeb(c + 1), chSections: total,
+          dayInCh: inCh, daysInCh: days,
+          from: s, to: Math.min(s + 1, total)
+        });
+        day++; inCh++;
+      }
+      CHAPS.push({ first: first, last: day - 1 });
+    }
+  })();
+  var TOTAL = SCHED.length; // 547
+
+  /* ---------- מצב ושמירה ---------- */
+  var state = {
+    start: null,      // YYYY-MM-DD
+    offset: 0,        // הפרש שעון האפליקציה משעון המכשיר (מילישניות)
+    lastSeen: 0,      // הזמן האחרון שנצפה (לזיהוי שעון שחזר אחורה)
+    font: 1,
+    done: {}          // { "12": true }
+  };
+  var viewDay = 1;
+  var lastTodayDay = null;
+  var warn = false;
+  var lastSaved = 0;
+  var toastTimer = null;
+  var settingsOpen = false;
+  var firstRun = false;
+  var historyPushed = false;
+
+  function load() {
+    try {
+      var raw = window.localStorage.getItem(KEY);
+      if (!raw) return;
+      var p = JSON.parse(raw);
+      if (!p || typeof p !== 'object') return;
+      if (validYMD(p.start)) state.start = p.start;
+      if (typeof p.offset === 'number' && isFinite(p.offset)) state.offset = p.offset;
+      if (typeof p.lastSeen === 'number' && isFinite(p.lastSeen)) state.lastSeen = p.lastSeen;
+      if (p.font === 0 || p.font === 1 || p.font === 2 || p.font === 3) state.font = p.font;
+      if (p.done && typeof p.done === 'object') {
+        var k;
+        for (k in p.done) {
+          if (Object.prototype.hasOwnProperty.call(p.done, k)) {
+            var n = parseInt(k, 10);
+            if (n >= 1 && n <= TOTAL && p.done[k] === true) state.done[n] = true;
+          }
+        }
+      }
+    } catch (e) { /* נתון פגום - מתחילים נקי */ }
+  }
+  function save() {
+    try {
+      window.localStorage.setItem(KEY, JSON.stringify(state));
+      lastSaved = Date.now();
+    } catch (e) {
+      toast('לא הצלחתי לשמור במכשיר');
+    }
+  }
+
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.className = 'show';
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.className = ''; }, 2600);
+  }
+
+  /* ---------- שעון האפליקציה ---------- */
+  function nowApp() { return new Date(Date.now() + state.offset); }
+  function todayYMD() { var n = nowApp(); return fmtYMD(n.getFullYear(), n.getMonth() + 1, n.getDate()); }
+  function ctx() {
+    if (!state.start) return null;
+    var raw = fixedOf(todayYMD()) - fixedOf(state.start) + 1;
+    return { raw: raw, clamped: Math.max(1, Math.min(TOTAL, raw)), before: raw < 1, after: raw > TOTAL };
+  }
+  function countDone() { var c = 0, k; for (k in state.done) { if (state.done[k]) c++; } return c; }
+
+  /* ---------- הצגה ---------- */
+  function renderClockLine() {
+    var n = nowApp();
+    var info = dateInfo(todayYMD(), 0);
+    $('clockLine').textContent = 'עכשיו: ' + info.weekday + ', ' + info.hebFull + ' • ' + info.greg + ' • ' +
+      pad2(n.getHours()) + ':' + pad2(n.getMinutes()) + '  (לתיקון לחץ כאן)';
+  }
+
+  function render() {
+    var c = ctx();
+    var item = SCHED[viewDay - 1];
+    var info = state.start ? dateInfo(state.start, viewDay - 1) : null;
+
+    $('dayNum').textContent = 'יום ' + viewDay + ' מתוך ' + TOTAL;
+
+    var rel = $('rel');
+    if (c) {
+      var delta = viewDay - c.raw;
+      var label = delta === 0 ? 'היום' : (delta === 1 ? 'מחר' : (delta === -1 ? 'אתמול' : ''));
+      rel.hidden = !label;
+      rel.textContent = label;
+      rel.className = delta === 0 ? 'pill' : 'pill soft';
+    } else { rel.hidden = true; }
+
+    $('dates').textContent = info
+      ? info.weekday + ' • ' + info.hebFull + ' • ' + info.greg
+      : 'לא נקבע תאריך התחלה';
+
+    $('chap').textContent = 'פרק ' + item.chHeb;
+
+    var secs = '', s;
+    for (s = item.from; s <= item.to; s++) {
+      secs += '<div class="sec"><span class="sn">סעיף ' + toHeb(s) + '</span><span class="sd">(' + s + ')</span></div>';
+    }
+    $('secs').innerHTML = secs;
+
+    var ci = 'יום ' + item.dayInCh + ' מתוך ' + item.daysInCh + ' בפרק • בפרק ' + item.chSections + ' סעיפים';
+    if (item.from === item.to) ci += ' • זה הסעיף האחרון בפרק';
+    $('chapInfo').textContent = ci;
+
+    var isDone = !!state.done[viewDay];
+    var db = $('doneBtn');
+    db.className = 'btn gap' + (isDone ? ' done' : '');
+    db.textContent = isDone ? '✓ למדתי (לחץ לביטול)' : 'סמן שלמדתי';
+
+    $('prev').disabled = viewDay <= 1;
+    $('next').disabled = viewDay >= TOTAL;
+    $('todayBtn').hidden = !(c && viewDay !== c.clamped);
+
+    var b = $('banner');
+    if (c && c.before) {
+      b.hidden = false;
+      b.textContent = 'הלימוד יתחיל בעוד ' + (1 - c.raw) + ' ימים. מוצג יום 1.';
+    } else if (c && c.after) {
+      b.hidden = false;
+      b.textContent = 'הלו"ז הסתיים. כל הכבוד!';
+    } else { b.hidden = true; }
+
+    $('stat').textContent = 'סומנו כנלמדו ' + countDone() + ' מתוך ' + TOTAL + ' ימים';
+    renderClockLine();
+  }
+
+  /* ---------- בדיקת שעון שחזר אחורה ---------- */
+  function checkClockJump() {
+    var nowMs = nowApp().getTime();
+    if (state.lastSeen && nowMs < state.lastSeen - 10 * 60 * 1000) {
+      warn = true;
+      var info = dateInfo(todayYMD(), 0);
+      $('warnText').textContent = 'נראה שהשעון במכשיר חזר אחורה. כרגע האפליקציה מציגה: ' +
+        info.weekday + ', ' + info.hebFull + ' (' + info.greg + '). האם זה התאריך הנכון?';
+      $('warn').hidden = false;
+    }
+  }
+  function clearWarn() { warn = false; $('warn').hidden = true; }
+
+  /* ---------- שעון חי: עדכון כל חצי דקה, מעבר יום אוטומטי ---------- */
+  function tick() {
+    var nowMs = nowApp().getTime();
+    if (!warn) {
+      state.lastSeen = nowMs;
+      if (Date.now() - lastSaved > 60000) save();
+    }
+    var c = ctx();
+    var t = c ? c.clamped : null;
+    if (t !== lastTodayDay) {
+      if (t !== null && (lastTodayDay === null || viewDay === lastTodayDay)) viewDay = t;
+      lastTodayDay = t;
+      render();
+    } else {
+      renderClockLine();
+    }
+  }
+
+  /* ---------- מסך הגדרות ---------- */
+  function fillSelect(sel, from, to, labelFn) {
+    var html = '', i;
+    for (i = from; i <= to; i++) {
+      html += '<option value="' + i + '">' + (labelFn ? labelFn(i) : i) + '</option>';
+    }
+    sel.innerHTML = html;
+  }
+  function buildSelects() {
+    var now = new Date();
+    var y0 = Math.min(2025, now.getFullYear() - 1), y1 = Math.max(2045, now.getFullYear() + 10);
+    var pre = ['now', 'st'], i;
+    for (i = 0; i < 2; i++) {
+      fillSelect($(pre[i] + 'D'), 1, 31);
+      fillSelect($(pre[i] + 'M'), 1, 12, function (n) { return MONTHS[n - 1]; });
+      fillSelect($(pre[i] + 'Y'), y0, y1);
+    }
+    fillSelect($('nowH'), 0, 23, pad2);
+    fillSelect($('nowMin'), 0, 59, pad2);
+  }
+  function setDateSel(pre, ymd) {
+    var p = parseYMD(ymd);
+    $(pre + 'D').value = p.d; $(pre + 'M').value = p.m; $(pre + 'Y').value = p.y;
+  }
+  function getDateSel(pre) {
+    var ymd = fmtYMD(+$(pre + 'Y').value, +$(pre + 'M').value, +$(pre + 'D').value);
+    return validYMD(ymd) ? ymd : null;
+  }
+  function updateHints() {
+    var a = getDateSel('now'), b = getDateSel('st');
+    if (a) {
+      var i1 = dateInfo(a, 0);
+      $('nowHint').textContent = i1.weekday + ', ' + i1.hebFull;
+    } else { $('nowHint').textContent = 'התאריך לא קיים. בדוק את היום והחודש.'; }
+    if (b) {
+      var i2 = dateInfo(b, 0), i3 = dateInfo(b, TOTAL - 1);
+      $('stHint').textContent = i2.weekday + ', ' + i2.hebFull + '. סיום משוער: ' + i3.hebFull + ' (' + i3.greg + ')';
+    } else { $('stHint').textContent = 'התאריך לא קיים. בדוק את היום והחודש.'; }
+  }
+  function fillSettings() {
+    var n = nowApp();
+    setDateSel('now', todayYMD());
+    $('nowH').value = n.getHours();
+    $('nowMin').value = n.getMinutes();
+    setDateSel('st', state.start || todayYMD());
+    updateHints();
+  }
+  function openSettings(isFirst) {
+    firstRun = !!isFirst;
+    fillSettings();
+    $('setTitle').textContent = isFirst ? 'הגדרה ראשונה' : 'הגדרות';
+    $('advanced').hidden = !!isFirst;
+    $('setClose').hidden = !!isFirst;
+    $('settings').hidden = false;
+    $('settings').scrollTop = 0;
+    settingsOpen = true;
+    try { window.history.pushState({ s: 1 }, ''); historyPushed = true; } catch (e) { historyPushed = false; }
+  }
+  function hideSettings() {
+    $('settings').hidden = true;
+    settingsOpen = false;
+    render();
+  }
+  function closeSettings() {
+    if (firstRun) return;
+    if (historyPushed) { historyPushed = false; try { window.history.back(); return; } catch (e) { /* נמשיך */ } }
+    hideSettings();
+  }
+
+  function saveAll() {
+    var nowYMD = getDateSel('now'), stYMD = getDateSel('st');
+    if (!nowYMD) { toast('התאריך של היום אינו תקין'); return; }
+    if (!stYMD) { toast('תאריך ההתחלה אינו תקין'); return; }
+    var target = new Date(+$('nowY').value, +$('nowM').value - 1, +$('nowD').value, +$('nowH').value, +$('nowMin').value, 0, 0);
+    var diff = target.getTime() - Date.now();
+    state.offset = Math.abs(diff) < 90 * 1000 ? 0 : diff; // קרוב מאוד לשעון המכשיר = בלי הפרש
+    state.lastSeen = target.getTime();
+    state.start = stYMD;
+    clearWarn();
+    var c = ctx();
+    viewDay = c ? c.clamped : 1;
+    lastTodayDay = viewDay;
+    save();
+    firstRun = false;
+    if (historyPushed) { historyPushed = false; try { window.history.back(); } catch (e) { hideSettings(); } }
+    else { hideSettings(); }
+    $('settings').hidden = true;
+    settingsOpen = false;
+    render();
+    toast('נשמר');
+  }
+
+  /* ---------- גיבוי ---------- */
+  var restoreArmed = false, restoreTimer = null;
+  var resetArmed = false, resetTimer = null;
+
+  function makeBackup() {
+    var days = [], k;
+    for (k in state.done) { if (state.done[k]) days.push(+k); }
+    days.sort(function (a, b) { return a - b; });
+    var obj = { app: 'orchot-shabbat', v: 1, start: state.start, font: state.font, done: days };
+    var text = JSON.stringify(obj);
+    var box = $('backupBox');
+    box.value = text;
+    box.focus();
+    box.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    toast(ok ? 'הקוד הועתק. שמור אותו במקום בטוח' : 'הקוד מוכן בתיבה. סמן והעתק אותו');
+  }
+  function restoreBackup() {
+    var raw = $('backupBox').value;
+    if (!raw || !raw.replace(/\s/g, '')) { toast('הדבק קודם את קוד הגיבוי בתיבה'); return; }
+    var p;
+    try { p = JSON.parse(raw); } catch (e) { toast('קוד הגיבוי אינו תקין'); return; }
+    if (!p || typeof p !== 'object' || p.app !== 'orchot-shabbat' || !(p.done instanceof Array)) {
+      toast('הקוד אינו מתאים לאפליקציה הזו'); return;
+    }
+    var btn = $('backupRestore');
+    if (!restoreArmed) {
+      restoreArmed = true;
+      btn.textContent = 'לחץ שוב לאישור';
+      restoreTimer = setTimeout(function () { restoreArmed = false; btn.textContent = 'שחזר מהקוד'; }, 5000);
+      return;
+    }
+    clearTimeout(restoreTimer);
+    restoreArmed = false;
+    btn.textContent = 'שחזר מהקוד';
+    var done = {}, i;
+    for (i = 0; i < p.done.length; i++) {
+      var n = p.done[i];
+      if (typeof n === 'number' && n >= 1 && n <= TOTAL && n === Math.floor(n)) done[n] = true;
+    }
+    state.done = done;
+    if (validYMD(p.start)) state.start = p.start;
+    if (p.font === 0 || p.font === 1 || p.font === 2 || p.font === 3) state.font = p.font;
+    applyFont();
+    save();
+    var c = ctx();
+    viewDay = c ? c.clamped : 1;
+    lastTodayDay = viewDay;
+    fillSettings();
+    render();
+    toast('הנתונים שוחזרו');
+  }
+  function resetMarks() {
+    var btn = $('resetBtn');
+    if (!resetArmed) {
+      resetArmed = true;
+      btn.textContent = 'לחץ שוב כדי למחוק את כל הסימונים';
+      resetTimer = setTimeout(function () { resetArmed = false; btn.textContent = 'איפוס סימונים'; }, 5000);
+      return;
+    }
+    clearTimeout(resetTimer);
+    resetArmed = false;
+    btn.textContent = 'איפוס סימונים';
+    state.done = {};
+    save();
+    render();
+    toast('הסימונים אופסו');
+  }
+
+  /* ---------- גודל טקסט ---------- */
+  function applyFont() { document.documentElement.className = 'f' + state.font; }
+  function changeFont(delta) {
+    var n = state.font + delta;
+    if (n < 0 || n > 3) return;
+    state.font = n;
+    applyFont();
+    save();
+  }
+
+  /* ---------- אירועים ---------- */
+  function wire() {
+    $('fDec').addEventListener('click', function () { changeFont(-1); });
+    $('fInc').addEventListener('click', function () { changeFont(1); });
+    $('gear').addEventListener('click', function () { openSettings(false); });
+    $('clockLine').addEventListener('click', function () { openSettings(false); });
+    $('setClose').addEventListener('click', closeSettings);
+    $('saveAll').addEventListener('click', saveAll);
+
+    $('prev').addEventListener('click', function () { if (viewDay > 1) { viewDay--; render(); window.scrollTo(0, 0); } });
+    $('next').addEventListener('click', function () { if (viewDay < TOTAL) { viewDay++; render(); window.scrollTo(0, 0); } });
+    $('todayBtn').addEventListener('click', function () {
+      var c = ctx();
+      if (c) { viewDay = c.clamped; render(); window.scrollTo(0, 0); }
+    });
+    $('doneBtn').addEventListener('click', function () {
+      if (state.done[viewDay]) delete state.done[viewDay]; else state.done[viewDay] = true;
+      save();
+      render();
+    });
+
+    $('warnOk').addEventListener('click', function () {
+      state.lastSeen = nowApp().getTime();
+      clearWarn();
+      save();
+    });
+    $('warnFix').addEventListener('click', function () { openSettings(false); });
+
+    var ids = ['nowD', 'nowM', 'nowY', 'stD', 'stM', 'stY'], i;
+    for (i = 0; i < ids.length; i++) { $(ids[i]).addEventListener('change', updateHints); }
+
+    $('syncDevice').addEventListener('click', function () {
+      var n = new Date();
+      setDateSel('now', fmtYMD(n.getFullYear(), n.getMonth() + 1, n.getDate()));
+      $('nowH').value = n.getHours();
+      $('nowMin').value = n.getMinutes();
+      updateHints();
+    });
+    $('stToday').addEventListener('click', function () {
+      var a = getDateSel('now');
+      setDateSel('st', a || todayYMD());
+      updateHints();
+    });
+    $('stTomorrow').addEventListener('click', function () {
+      var a = getDateSel('now') || todayYMD();
+      setDateSel('st', dateInfo(a, 1).ymd);
+      updateHints();
+    });
+
+    $('backupMake').addEventListener('click', makeBackup);
+    $('backupRestore').addEventListener('click', restoreBackup);
+    $('resetBtn').addEventListener('click', resetMarks);
+
+    // כפתור "חזרה" של המכשיר סוגר את ההגדרות במקום לצאת מהאפליקציה
+    window.addEventListener('popstate', function () {
+      if (settingsOpen && !firstRun) { historyPushed = false; hideSettings(); }
+      else if (settingsOpen && firstRun) { try { window.history.pushState({ s: 1 }, ''); } catch (e) { /* ignore */ } }
+    });
+
+    // חזרה לאפליקציה אחרי שהייתה ברקע: בדיקת שעון ומעבר יום
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) { checkClockJump(); tick(); }
+    });
+  }
+
+  /* ---------- הפעלה ---------- */
+  function init() {
+    load();
+    applyFont();
+    buildSelects();
+    wire();
+    checkClockJump();
+    tick();
+    render();
+    if (!state.start) { openSettings(true); }
+    setInterval(tick, 30000);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
